@@ -1,0 +1,15 @@
+name: semantic-check
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  pr-title:
+    name: Check PR Title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PR Title
+        uses: cruxstack/gh-lint-pull-request-title-action@b0ea91bd0ee00deb5537882a04e054ec2a26c6ae # v1.0.0

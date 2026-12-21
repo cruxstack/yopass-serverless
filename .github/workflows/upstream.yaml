@@ -1,0 +1,39 @@
+name: upstream
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The org doesn't let GITHUB_TOKEN open pull requests, so this asks for one.
+      - name: Open an Issue for a New Yopass Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api repos/jhaals/yopass/releases/latest --jq .tag_name)
+          [ "$latest" = "$(scripts/next-version.sh upstream)" ] && exit 0
+          title="Track yopass $latest"
+          [ -n "$(gh issue list --state all --search "\"$title\" in:title" --json number --jq '.[].number')" ] && exit 0
+          gh issue create --title "$title" --body-file - <<EOF
+          [yopass $latest](https://github.com/jhaals/yopass/releases/tag/$latest) is out. To track it:
+
+          - Set the \`yopass-server\` tag in \`Cargo.toml\` and run \`cargo update -p yopass-server\`.
+          - Match \`rust-toolchain.toml\` to upstream's for that tag.
+          - Sync \`tests/db_contract.rs\` with upstream's \`server/tests/db_contract.rs\`.
+          - Check \`src/lambda.rs\` against upstream's \`server::run_with_license\`.
+
+          The next release takes yopass's major and minor version.
+          EOF

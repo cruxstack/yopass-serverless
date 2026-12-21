@@ -1,0 +1,5 @@
+[advisories]
+# As upstream (server/.cargo/audit.toml): rsa, via openidconnect, has no fixed release;
+# the Marvin attack times private-key operations, and the server only verifies ID
+# token signatures with public keys.
+ignore = ["RUSTSEC-2023-0071"]
